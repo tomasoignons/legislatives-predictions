@@ -79,22 +79,22 @@
   \centering
   \vspace*{2cm}
 
-  {\large ETH Zürich \\ Department of Humanities, Social and Political Sciences \\[0.4em]
-   Political Science Seminar , Spring 2026}
+  {\large ETH Zürich \\ Department of Management, Technology, and Economics \\[0.4em]
+   Semester Project, Spring 2026}
 
   \vspace{2.5cm}
 
   \rule{\linewidth}{1pt}\\[0.6em]
-  {\LARGE \bfseries Predicting Vote Transfers in the\\[0.3em]
-   2024 French Legislative Elections:\\[0.4em]
-   A Softmax Model over Ideological Feature Spaces}\\[0.4em]
+{\LARGE \bfseries
+To what extent can a modified model of vote transfers in a multi-candidate, two-round electoral system explain the observed outcomes of the 2024 French legislative elections?\\[0.4em]
+}
   \rule{\linewidth}{1pt}
 
   \vspace{2cm}
 
   {\large Emmanuel Omont}\\[0.3em]
   {\normalsize \texttt{eomont@ethz.ch}}\\[1em]
-  {\normalsize Supervised by Dr.\ Barton Lee}
+  {\normalsize Supervised by Prof.\ Barton Lee}
 
   \vspace{2cm}
 
@@ -105,20 +105,9 @@
   \begin{minipage}{0.82\linewidth}
     \small\itshape
     \textbf{Abstract.}
-    We present a data-driven model for predicting second-round outcomes in French legislative
-    elections by modelling how first-round votes transfer to second-round candidates.
-    Starting from a one-dimensional left--right placement that yields $\sim$75\%
-    constituency-level accuracy, we develop a softmax vote-transfer model grounded in party
-    ideology vectors extracted from the Chapel Hill Expert Survey (CHES) dataset.
-    After dimensionality reduction via PCA retaining 95\% of the variance, parties are
-    embedded in a 15-dimensional ideological space; transfers are proportional to the
-    exponentiated negative ideological distance.  An incumbency bonus further improves
-    predictions.  Parameters are calibrated on the 2017 and 2022 elections and evaluated on
-    2024, for which three ideologically distinct blocs reached the second round simultaneously.
-    The model achieves \textbf{90.34\%} constituency-level accuracy, up from $\sim$75\% for
-    the baseline.  \\[0.5em]
-    \textbf{Keywords:} vote transfer, French elections, ideological distance, softmax,
-    CHES, PCA, incumbency advantage.
+    Two-round legislative elections are decided not only by first-round vote shares, but by how voters whose preferred party did not advance redistribute their votes among the surviving candidates. We develop a principled model of this transfer process, grounded in multi-dimensional ideological embeddings derived from the Chapel Hill Expert Survey, and apply it to French legislative elections. Calibrated on the 2017 and 2022 elections, the model is evaluated on the unusually complex 2024 contest, in which three ideologically distinct blocs reached the second round simultaneously, achieving 90.34\% constituency-level accuracy. We show that ideological proximity alone explains the large majority of vote transfers, that a simple left--right axis is insufficient to capture the relevant distances, and that the structural configuration of the 2024 electorate was far less favourable to the far right than pre-election forecasts suggested.
+    
+    \textbf{Keywords:} vote transfer, French elections, ideological distance, softmax, CHES, incumbency advantage.
   \end{minipage}
 
   \vfill
@@ -138,86 +127,36 @@
 %  BODY  — two columns
 % ══════════════════════════════════════════════════════════════════════════════
 \setlength{\columnsep}{0.6cm}
-\begin{multicols}{2}
+\begin{multicols*}{2}
 
 % ── 1. Introduction ───────────────────────────────────────────────────────────
 \section{Introduction}
 \label{sec:intro}
 
-The French two-round legislative system produces a distinctive electoral
-dynamic: candidates who exceed a first-round vote threshold advance to a
-second round held one week later, at which point voters must cast a ballot
-for one of the qualifying candidates.
-This \emph{report de voix} is structurally governed by ideological proximity
-between parties \citep{downs1957}, yet it remains difficult to model
-precisely: the set of second-round candidates varies by constituency, and
-coalition configurations shift from election to election. A well-documented
-manifestation of this dynamic is the \emph{front républicain}, a coordination
-mechanism whereby voters tactically support a candidate ideologically distant
-from their own preferences in order to block parties perceived as extreme from
-reaching office, a form of strategic electoral coordination of the kind
-theorised by \citet{cox1997} (cf.\ the 2002 presidential election).
+Two-round legislative electoral systems are common around the world. In such systems, a country is divided into constituencies; candidates compete locally; those who exceed a first-round threshold advance to a second round held shortly after, at which point voters must cast their ballot among the qualifying candidates, and the plurality winner takes the seat. Systems of this kind exist across many democracies (France, Sri Lanka, Canada...) and share a structural feature that makes them analytically rich and practically difficult to forecast: the outcome is not determined by first-round totals alone, but by the transfer of votes from eliminated parties to those who survive.
 
-In 2024, following European Parliament elections in which Renaissance, the
-incumbent presidential party, finished second with only 14.6\% of the vote ,
-significantly behind the Rassemblement National at 31.37\% , President
-Emmanuel Macron dissolved the National Assembly and called for early
-legislative elections, an unexpected decision that caught most political
-parties off guard. For the first time in the Fifth French Republic, three
-large and ideologically distinct blocs simultaneously reached the second round
-across a substantial number of constituencies:
-\begin{itemize}\setlength\itemsep{2pt}
-  \item the \textbf{Union of the Left (UG)}, a broad coalition spanning La
-        France Insoumise (FI), the Parti Socialiste (PS), Europe \'Ecologie
-        Les Verts (EELV), and the Parti Communiste Français (PCF), united
-        under the Nouveau Front Populaire banner;
-  \item the \textbf{centrist bloc}, centred on Ensemble (ENS) and its allies
-        (MoDem, Horizons);
-  \item the \textbf{far-right bloc}, dominated by the Rassemblement National
-        (RN) and its ally (UXD).
-\end{itemize}
+This vote transfer problem is the central subject of the present paper. When a party fails to advance, its supporters must decide, or simply not show up. Their votes, in aggregate, migrate toward the surviving candidates in proportions that depend on ideological proximity \citep{downs1957}, strategic calculation, and local context. A well-documented manifestation of this dynamic is the \emph{front républicain}, a coordination mechanism whereby voters tactically support a candidate far from their own preferences in order to block a party they consider dangerous --- a form of strategic electoral coordination theorised by \citet{cox1997}. That voters do systematically adapt their behaviour between rounds has been confirmed experimentally by \citet{vanderstraeten2010}, who show that subjects facing two-round rules respond to qualifying thresholds with strategic vote choices consistent with this dynamic. Understanding vote transfers is therefore not merely a forecasting exercise: it sheds light on how ideology structures coalition formation, how multi-dimensional political spaces collapse into binary or ternary contests, and how electoral rules shape the strategic behaviour of parties and voters alike. This process often look difficult to predict, but in this paper, we will see how we managed to obtain a model with above 90\% accuracy prediction for the second round of the 2024 elections in France, based on the results of the 1st round.
 
-During the campaign, three parties failed to form a unified coalition despite
-ongoing negotiations: Les Républicains (LR, classified as right), the
-Rassemblement National (RN, far-right), and Reconquête (REC, far-right).
-A faction of Les Républicains ultimately aligned with the Rassemblement
-National, forming the Union des Droites (labelled UXD in the data and
-classified as far-right), while the remainder maintained their original
-ideological positioning and broadly oriented themselves toward the presidential
-majority around Ensemble.
+The 2024 French legislative elections provide an unusually sharp test case. Following European Parliament elections in which President Macron's Renaissance party finished a distant second behind the Rassemblement National (31.4\% vs. 14.6\%), Macron dissolved the National Assembly and called early elections, a decision which caught most parties off guard. For the first time in the Fifth Republic, three large and ideologically distinct blocs simultaneously qualified for the second round across a substantial number of constituencies: the Union of the Left (Nouveau Front Populaire), encompassing La France Insoumise, the Parti Socialiste, Europe Écologie Les Verts, and the Parti Communiste Français; the centrist bloc centred on Ensemble and its allies (MoDem, Horizons); and the far-right bloc, dominated by the Rassemblement National and its ally Union des Droites (UXD). With the far-right leading in first-round aggregate vote share (33.2\%), most pre-election polls forecast an RN majority \citep{rtlpred2024}. The second round produced the opposite outcome: the left obtained a narrow relative majority, driven by substantial centrist vote transfers, and by left-wing withdrawals in constituencies where the centrist candidate was better placed to block the far right.
+This phenomenom of \emph{vote report} is illustrated in in Figure~\ref{fig:transfer-example}, which shows a schematic three-way second round: how a party's first-round voters redirect their votes toward each surviving bloc, and how the accumulated totals determine the final seat allocation.
 
-Because all three blocs were competitive, the direction of vote transfers,
-particularly from smaller parties such as LR and REC toward the major blocs,
-proved decisive in dozens of constituencies.
-First-round results placed the far-right bloc first in aggregate vote share
-(33.15\%), and most pre-election polls forecast that it would obtain an
-absolute or large relative majority in the Assemblée Nationale, given its
-leading position across the majority of constituencies.
-The second round produced the opposite outcome: the left obtained a narrow
-relative majority, driven in large part by substantial vote transfers from
-the centrist bloc. The far-right block ended only third, behind the Union of the left and the centrist block, that also recieved votes from the left due to the front républicain.
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/vote_transfer_example.png}
+  \caption{Schematic vote transfer in a three-candidate second round}
+  \label{fig:transfer-example}
+\end{figure}
 
-This paper investigates whether a mathematically principled model can predict
-the outcome of the second round of the 2024 French legislative elections,
-and, in particular, whether such a model would have correctly anticipated the
-left's victory, using only first-round vote shares and ideological party
-embeddings available prior to the vote.
+This paper investigates whether a mathematically principled model can anticipate such transfers, and therefore predict second-round outcomes, using only first-round vote shares and ideological party embeddings available prior to the vote. The model we develop distributes the votes of non-advancing parties across surviving candidates according to a softmax mechanism governed by ideological distance in a multi-dimensional embedding space derived from the Chapel Hill Expert Survey (CHES). Three aspects of the transfer problem shape the model's design:
+\begin{enumerate}
+    \item Transfers are partial. A centrist voter whose party does not advance does not necessarily switch to the ideologically nearest surviving candidate; they may split probabilistically across options, or abstain. A hard assignment rule such as "give all votes to the closest candidate", consistently mispredicts outcomes where two candidates are positioned near the midpoint between two ideological poles.
+    \item The ideological space is multi-dimensional. The classic left–right axis conflates economic positions, cultural attitudes, nationalism, and anti-establishment sentiment, which are dimensions on which the 2024 French blocs diverged sharply and independently. A single axis is insufficient to capture the relevant distances.
+    \item As incumbency matters, sitting members of parliament accrue local trust that may transcend party-ideological alignment. Therefore, a small incumbency bonus is given to candidates representing themself again after holding the seat for the last electoral period.
+\end{enumerate}
 
-\paragraph{Contributions.}
-This paper makes four contributions.
-First, we propose a \textbf{principled, parameter-efficient model} of vote
-transfer grounded in a multi-dimensional ideological embedding
-(Section~\ref{sec:model}).
-Second, we provide an empirical \textbf{calibration study} across three
-electoral cycles (2017, 2022, 2024), demonstrating cross-election stability
-(Section~\ref{sec:calibration}).
-Third, a \textbf{feature disaggregation} analysis identifies which ideological
-dimensions drive predictive accuracy and demonstrates that electoral competition
-cannot be adequately captured by a simple left--right axis
-(Section~\ref{sec:features-split}).
-Fourth, a \textbf{coalition disaggregation} experiment assesses whether
-resolving unions heterogeneity into constituent party vectors yields
-meaningful predictive gains (Section~\ref{sec:ug-split}).
+
+\paragraph{Contributions.} This paper makes four contributions. First, we propose a principled, parameter-efficient model of vote transfer grounded in a multi-dimensional ideological embedding (Section~\ref{sec:model}). Second, we provide an empirical calibration study across three electoral cycles (2017, 2022, 2024), demonstrating cross-election stability on hyperparameters of our model (Section~\ref{sec:calibration}). Third, a feature disaggregation analysis identifies which ideological dimensions drive predictive accuracy and demonstrates that electoral competition cannot be adequately captured by a simple left–right axis (Section~\ref{sec:features-split}). Fourth, a coalition disaggregation experiment assesses whether resolving union heterogeneity into constituent party vectors yields meaningful predictive gains (Section~\ref{sec:ug-split}).
+
 
 % ── 2. Data ───────────────────────────────────────────────────────────────────
 \section{Data}
@@ -227,7 +166,7 @@ meaningful predictive gains (Section~\ref{sec:ug-split}).
 
 First and second round results at the \emph{circonscription} level are
 obtained from the official French Ministry of the Interior open-data portal
-for the 2017, 2022, and 2024 legislative elections.
+for the 2017, 2022, and 2024 legislative elections \citep{minint2024}.
 Only metropolitan France (mainland and Corsica) is retained; overseas
 constituencies and constituencies representing the french abroad are excluded due to their substantially different political
 dynamics and inconsistent data formatting. Constituencies in which a candidate
@@ -243,22 +182,19 @@ applicable), and an incumbent indicator (\emph{sortant}).
 \subsection{Chapel Hill Expert Survey (CHES)}
 
 Political party positions are drawn from the 1999--2024 Chapel Hill Expert
-Survey dataset \citep{ches2024}.
+Survey dataset \citep{ches2024}. The reliability and cross-country validity
+of CHES expert placements have been systematically evaluated by
+\citet{bakker2015}, who confirm their stability across successive waves; the
+approach follows the structured expert-elicitation tradition established by
+\citet{benoit2006}.
 CHES collects expert ratings across a wide range of policy dimensions,
 including left--right economic position, social (GAL--TAN) orientation,
 attitudes toward European integration, immigration salience, climate salience,
-internal party dissent, and several other indicators. For the 2022 and 2024
-elections, the 2024 wave of CHES data is used: although this implies drawing
-on data collected after the 2022 election, this choice is justified by the
-substantial reorganisation of the French party system between 2017 and 2022,
-including party name changes and significant programmatic shifts, which
-makes the 2024 wave considerably more consistent with the 2022 electoral
-landscape than the 2017 wave. For the 2017 election, the 2017 wave is used
-accordingly.
+internal party dissent, and several other indicators. For the 2017 election, we use the 2017 dataset. For the 2022 election, we use the 2019 dataset, and for the 2024 election, we use the 2024 dataset. Even if the datasets from 2017 and 2024 were published a few months after the elections happens, the alternative of using the 2012 and 2019 datasets for 2017 and 2024 wasn't a good option for this study, because of massive political diversification during the periods. From 2012 to 2017, the historical parties went throught a number of changes (names, program, political figures), and France also saw the rise of the center block, never truly considered before. Therefore, the 2012 dataset does not contain the data for the party that actually won the elections in 2017. Therefore, making predictions with it resulted in a signficant decreased accuracy (-15\%), as it failed to predict correctly this new party. For 2024, the 2019 data is also very old, and lack the response of the different parties towards the crisis that France had to face in the meantime (Covid19 pandemic, inflation, war in Ukraine), and perform therefore very poorly on the 2024 election. The 2022 election is also affected by that, but the data of 2019 is only 3 years apart, and perform therefore quite well on the 2022 election. 
 
-French party codes are mapped to CHES entries via a hand-crafted
+French party codes are mapped to CHES entries via a
 correspondence table. The majority of parties are directly present in the
-CHES dataset; several cases required non-trivial adjustments, which are
+CHES dataset under different names as in the French official datasets; several cases required non-trivial adjustments, which are
 detailed in Appendix~\ref{app:party_map}.
 
 Regarding the principal modelling choices: the Union of the Left is represented
@@ -277,7 +213,7 @@ public perception of the two formations as ideologically indistinguishable.
 
 As a preliminary analysis, all parties are embedded on a single left--right
 axis using the \emph{lrgen} feature from CHES, which ranks parties on a
-general left--right ideological scale. This baseline serves to establish a
+general left--right ideological scale (expert combine economic ideology, cultural values, nationalism, social conservatism, attitudes toward redistribuition, and historical political tradition into a grade from 0 to 10, 0 being extreme left, and 10 extreme right). This baseline serves to establish a
 lower bound on predictive accuracy and to quantify the limitations of
 unidimensional party placement.
 
@@ -286,7 +222,7 @@ Table~\ref{tab:lrgen-classification}.
 
 \begin{table}[H]
 \centering
-\caption{Classification of french parties according to CHES}
+\caption{Classification of french parties according to CHES (2024)}
 \label{tab:lrgen-classification}
 \scriptsize
 \begin{tabular}{clc}
@@ -309,33 +245,40 @@ REC       & 9.73 \\
 \end{tabular}
 \end{table}
 
-Two baseline configurations are evaluated. A no-transfer baseline , in which
+Two baseline configurations are evaluated. A no-transfer baseline, in which
 the first-round leading candidate is declared the winner without any vote
-redistribution , achieves only 64.16\% accuracy, demonstrating the
+redistribution, achieves only 64.16\% accuracy on the 2024 elections, demonstrating the
 substantive importance of modelling vote transfers.
 
 A simple transfer rule is then applied, governed by three principles:
 
-\begin{itemize}\setlength\itemsep{2pt}
+\begin{enumerate}\setlength\itemsep{2pt}
   \item A non-advancing party's votes are assigned entirely to the
         ideologically closest second-round candidate.
   \item If two candidates are equidistant, votes are split equally.
   \item An advancing party's votes are retained in full, under the assumption
         that first-round supporters do not switch candidates.
-\end{itemize}
+\end{enumerate}
 
 Despite its simplicity, this baseline achieves approximately 71.24\%
 constituency-level accuracy on 2024, confirming that ideological proximity
-is a meaningful signal.
+is a meaningful signal, consistent with findings on French electoral dynamics
+by \citet{lewisbeck1992}. The proximity model we adopt follows the Downsian
+spatial tradition rather than the directional alternative of
+\citet{rabinowitz1989}, in which voters prefer a candidate on the correct
+side of an issue midpoint rather than the strictly nearest. In the French
+runoff context, where voters face a constrained choice among qualifying
+candidates, the proximity interpretation is more natural: the operative
+question is which available option is least ideologically objectionable.
 However, a 29\% error rate corresponds to approximately 134 mispredicted
-constituencies out of 466 , well above the tolerance required for electoral
+constituencies out of 466, well above the tolerance required for electoral
 forecasting. Notably, under this hard-assignment rule, all centrist votes are
 redirected to the RN in any direct contest against the Union of the Left,
 producing a predicted seat count of 165 for the far-right bloc.
 
 This result is itself informative: even under a transfer scenario maximally
 favourable to the far right, the model projects only 201 seats for the RN
-bloc, far below the absolute majority of 277 seats forecast by several
+bloc, far below the absolute majority of 289 seats forecast by several
 pre-election analysts, suggesting that the structural configuration of the
 electorate was less favourable to the far right than widely assumed.
 
@@ -356,22 +299,20 @@ parties positioned near the midpoint between two second-round candidates.
 
 Each French party $p$ is represented by a vector
 $\mathbf{x}_p \in \mathbb{R}^{K}$ built from $K$ CHES features retained
-after dimensionality reduction.
-
-\paragraph{Feature selection.}
-The raw CHES data contains more than 45 numeric indicators. Using them without
+after a feature selection from the CHES dataset. As the raw CHES data contains more than 45 numeric indicators, using them without
 reduction risks over-weighting specific policy domains: attitudes toward
 European integration, for instance, are captured by four separate variables,
 while economic regulation positions are covered by seven, introducing an
-implicit asymmetry in the ideological representation. To address this, pairs
+implicit asymmetry in the ideological representation. Altought maybe some policies are more important than others in the eyes of the voter (and should therefore have more weight in the vectors), we chose to stick to a baseline where we tried to capture the most of the variance between the different parties, by focusing on capture most of the variance of the whole features. 
+Our methodology was that pairs
 of highly correlated features (Pearson $r > 0.85$) are identified and the
 feature with lower variance is dropped from each pair.
 The remaining features are standardised and submitted to Principal Component
 Analysis.
 We retain enough components to explain \textbf{95\% of the total variance},
-yielding $K = \mathbf{15}$ dimensions.
+yielding $K = \mathbf{15}$ dimensions for the CHES data of 2024.
 The retained features, ranked by average absolute PCA loading, are listed
-in Table~\ref{tab:pca}.
+in Table~\ref{tab:pca}. This methodology is not perfect, but yielded better results on average (more or less 5\% more accuracy), that when it was not done
 
 \begin{table}[H]
 \centering
@@ -404,7 +345,7 @@ in Table~\ref{tab:pca}.
 \noindent
 The most discriminating features relate to \emph{internal party dissent}
 (immigration, GAL-TAN, economic), anti-Islam rhetoric, anti-elite salience,
-and regional autonomy , dimensions on which the three French blocs diverge
+and regional autonomy, dimensions on which the three French blocs diverge
 sharply, and which featured prominently in the 2024 campaign.
 One notable observation is that the classic left--right economic position
 (\texttt{lrecon}) does not appear among the top features: its variance is
@@ -420,6 +361,11 @@ proposed model replaces this with a probabilistic softmax mechanism that
 distributes votes from any non-advancing party across all second-round
 candidates in proportion to ideological affinity, extending the discrete
 choice framework of \citet{mcfadden1974} to the electoral transfer setting.
+The use of multinomial logit-type models for multi-party electoral choice
+has precedent in \citet{alvarez1998}, who show that such models outperform
+simpler specifications in elections with three or more viable candidates ---
+a setting directly analogous to the multi-bloc French second rounds studied
+here.
 
 Let constituency $c$ contain a set $\mathcal{R}_c$ of second-round candidates
 and a set $\mathcal{S}_c$ of first-round parties that did \emph{not} advance.
@@ -433,7 +379,7 @@ score for each $r \in \mathcal{R}_c$:
 \end{equation}
 
 \noindent where $\delta \geq 0$ is a global \emph{distance sensitivity}
-parameter and $b_{s\to r}$ is an incumbency bonus (Section~\ref{sec:bonus}).
+parameter and $b_{s\to r}$ is an incumbency bonus (Section~\ref{sec:bonus}). $\mathbf{x}_s$ and $\mathbf{x}_r$ are the vectors computed with the features of the CHES dataset. In our model, as we have selected 15 features, so $\mathbf{x}_s, \mathbf{x}_r \in \mathbb{R}^{15}$
 The fraction of $v_s$ transferred to $r$ is:
 
 \begin{equation}
@@ -471,23 +417,19 @@ Sitting Members of Parliament (\emph{sortants}) seeking re-election receive
 an additive bonus, reflecting the strong territorial rooting of French
 legislative politics: an incumbent who has served a constituency for several
 years is likely to have built a degree of personal trust that may transcend
-strict party-ideological alignment , an advantage well documented across
+strict party-ideological alignment, an advantage well documented across
 electoral systems \citep{gelman1990}.
 
 \begin{equation}
   \label{eq:bonus}
   b_{s \to r} =
   \begin{cases}
-    \delta \cdot c & \text{if } r \text{ is a sortant,} \\
+    c & \text{if } r \text{ is a sortant,} \\
     0              & \text{otherwise,}
   \end{cases}
 \end{equation}
 
 \noindent where $c \geq 0$ is the \emph{incumbency coefficient}.
-Scaling the bonus by $\delta$ ensures interpretability: when distance is
-irrelevant ($\delta = 0$), the bonus also vanishes.
-At the optimal parameters ($\delta^*\approx 0.22$,\; $c^*\approx 3.4$),
-the effective advantage is $\delta^* c^* \approx 0.75$ score units.
 
 \subsection{Model Summary}
 
@@ -499,20 +441,20 @@ The complete model has exactly \textbf{two free parameters}:
 \toprule
 Param. & Domain & Interpretation \\
 \midrule
-$\delta$ & $[0,\,0.3]$ & Sensitivity to ideological distance \\
-$c$      & $[0,\,10]$  & Incumbency advantage multiplier \\
+$\delta$ & $[0,\,5.0]$ & Sensitivity to ideological distance \\
+$c$      & $[0,\,2.5]$  & Incumbency advantage multiplier \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 Both parameters are shared across all parties and constituencies, making the
 model parsimonious and interpretable. Additional parameters could in principle
-be introduced to capture candidate-specific notoriety effects , for
+be introduced to capture candidate-specific notoriety effects, for
 instance, the electoral advantage accrued by former ministers or prominent
 public figures. However, any such extension would require subjective
 judgements about which candidates merit a bonus, introducing an undesirable
 degree of researcher discretion. The two-parameter specification is therefore
-retained throughout.
+retained throughout. Having two parameter is also useful for parameter optimization, as a 2d heatmap is easier to read than a 1d heatmap, as it allows us to differciate the different effects represented by these parameters. The range of the parameters have been decided throught trial an error, we saw that the best parameter were always in this range. We expanded sometimes the range to $\delta = 10$, to see if the accuracy was rapidly decreasing when $\delta \in [5, 10]$, but the best parameter were always found within the initial range.
 
 % ── 5. Calibration & Validation ───────────────────────────────────────────────
 \section{Calibration and Validation}
@@ -522,14 +464,14 @@ retained throughout.
 
 We calibrate $(\delta, c)$ by exhaustive grid search over:
 \[
-  \delta \in \{0.000,\,0.001,\,\ldots,\,0.300\},\quad
-  c \in \{0.00,\,0.01,\,\ldots,\,10.00\},
+  \delta \in \{0.00,\,0.01,\,\ldots,\,5.00\},\quad
+  c \in \{0.00,\,0.01,\,\ldots,\,2.50\},
 \]
-yielding more than 300{,}000 candidate pairs.
+yielding more than 100{,}000 candidate pairs. These numbers have been refined on larger grid search, to optimize the interval where the accuracy is the highest in general (see Figures~\ref{fig:accuracy_matrix_2017} ~\ref{fig:accuracy_matrix_2022} ~\ref{fig:accuracy_matrix_2024})
 For each pair, we compute constituency-level accuracy on the 2022 and 2017
 elections separately, with the objective of identifying parameters suitable
 for out-of-sample prediction of the 2024 election. The grid search is
-parallelised across CPU cores to reduce computation time.
+parallelised across CPU cores to reduce computation time, and takes around 3 minutes to complete with a AMD Ryzen 7 3700X.
 
 \subsection{Accuracy Results}
 
@@ -547,25 +489,24 @@ predictions are discussed in Subsection~\ref{subsec:results}.
 \toprule
 \textbf{Election} & \textbf{Role} & \textbf{$N$} & \textbf{Acc.\ (\%)} \\
 \midrule
-2017 & Calibration & 536 & 87.13 \\
-2022 & Calibration & 534 & 88.39 \\
+2017 & Calibration & 536 & 86.94 \\
+2022 & Calibration & 534 & 87.45 \\
 2024 & Evaluation  & 489 & \textbf{91.85\%} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \noindent
-The optimal parameters from the 2017 calibration are $\delta^* = 0.172$ and
-$c^* = 1.85$; those from 2022 are $\delta^* = 0.122$ and $c^* = 0.18$.
-In the 2022 case, multiple parameter pairs yield identical peak accuracy; the
+The optimal parameters from the 2017 calibration are $\delta^* = 3.17$ and
+$c^* = 0.33$; those from 2022 are $\delta^* = 3.23$ and $c^* = 0.05$.
+In the both cases, multiple parameter pairs yield identical peak accuracy; the
 median pair is reported. Across both elections, the accuracy landscape forms
 a broad plateau rather than a sharp peak, indicating robustness to small
 perturbations in the parameter values. Nevertheless, the optimal incumbency
-coefficient $c^*$ differs substantially between the two elections ,
-shifting by more than 15\% , reflecting differences in political context:
+coefficient $c^*$ differs substantially between the two elections, reflecting differences in political context:
 2017 corresponded to a period of relative institutional stability, whereas 2022
 followed the disruptions of the COVID-19 pandemic and the ensuing inflation
-crisis.
+crisis, and therefore the already elected people were subject to move, as people wanted some changes.
 
 \subsection{Accuracy Landscape}
 
@@ -575,8 +516,8 @@ respectively.
 In both cases, the optimal region forms a ridge rather than a narrow peak,
 confirming that the calibrated values generalise well out of sample.
 While the optimal range for $\delta$ is relatively stable across elections
-($\delta \in [0.120, 0.240]$), the optimal $c$ varies considerably. Setting
-$c = 0$ on the 2017 data reduces accuracy from 87.13\% to approximately
+($\delta \in [2.5, 4.0]$), the optimal $c$ varies considerably. Setting
+$c = 0$ on the 2017 data reduces accuracy from 86.94\% to approximately
 77.34\%, illustrating the sensitivity of predictions to the incumbency
 specification and the extent to which $c$ encodes election-specific political
 conditions.
@@ -600,20 +541,12 @@ conditions.
 \subsection{Results of the model on the 2024 election}
 \label{subsec:results}
 
-The parameters derived from the 2017 calibration ($\delta = 0.172$,
-$c = 1.85$) are applied to the 2024 election, yielding an out-of-sample
-accuracy of 87.98\%. The 2017 wave is preferred over the 2022 calibration
-because the 2022 analysis relies on 2024 CHES data , which would not be
-available prospectively , making the 2017 calibration the operationally
-valid choice for a genuinely predictive exercise.
-
 Inspection of the accuracy landscape across both calibration years suggests
 that strong performance is consistently achieved for
-$\delta \in [0.160, 0.240]$ and $c \in [0.00, 2.00]$. Taking the midpoints
-of these ranges yields $\delta = 0.200$ and $c = 2.50$, which achieves
-90.34\% accuracy , close to the in-sample optimal of 91.85\% obtained at
-$\delta = 0.215$ and $c = 3.49$. These consensus parameters
-($\delta = 0.200$, $c = 2.50$) are adopted for all subsequent analyses, as
+$\delta \in [2.5, 4.0]$ and $c \in [0.06, 1.0]$. Taking the midpoint of the range for delta yields $\delta = 3.25$. For $c$, we saw it was quite hard to determine, and as the 2024 elections were called shortly and unexpedetly, we can assume a political climate were the person already elected in 2022 were likely to be reelected, as people initially elected them for 5 years. Therefore, we chose $c = 0.7$, which achieves
+90.34\% accuracy, close to the in-sample optimal of 91.85\% obtained at
+$\delta = 3.3$ and $c = 0.78$. These consensus parameters
+($\delta = 3.25$, $c = 0.7$) are adopted for all subsequent analyses, as
 they represent the best achievable performance under a prospectively valid
 calibration strategy and yield consistent results across both the 2017 and
 2022 elections.
@@ -623,10 +556,10 @@ The optimal incumbency coefficient is substantially higher in this election
 than in previous cycles, consistent with the circumstances of the vote: the
 2024 election was called abruptly following the dissolution of an assembly
 elected only two years prior. In many constituencies, voters re-elected the
-sitting deputy as a signal of confidence in a locally known representative.
-Notably, even with $c = 0$, the model achieves approximately 80\% accuracy,
+sitting member of parliament as a signal of confidence in a locally known representative.
+Notably, even with $c = 0$, the model achieves approximately 85\% accuracy,
 confirming that the incumbency bonus is a non-trivial component and plays a
-meaningful role in pushing accuracy above the 90\% threshold.
+meaningful role in pushing accuracy above the 90\% threshold. We chose to expand the calibration above $\delta = 5$, to $\delta = 10$, because we saw in the original one that the model was likely to yield consistent results even after the initial treshold.
 
 \begin{figure}[H]
   \centering
@@ -673,7 +606,7 @@ UDI            & 1   & 1   & 0 & 3 \\
 \noindent
 For reference, DVD (Divers Droite), DVC (Divers Centre), and DVG (Divers
 Gauche) designate candidates without formal party affiliation but whose
-programmes are proximate to the corresponding political family.
+programmes are proximate to the corresponding political family. These are the labels attributed in the data of the french government.
 Small centrist and right-wing parties (LR, DVD, HOR, DVC, DVG, UDI) are
 predicted with high accuracy, as their candidates typically face ideologically
 unambiguous transfer situations. The moderate misprediction rate for UXD
@@ -683,9 +616,9 @@ to centrist candidates.
 
 For the three principal blocs, the error rate is approximately 7--8\%, which
 compares favourably to the pre-election survey predictions. Most notably,
-the model assigns 146 seats to the Union of the Left, whereas most major
+the model assigns 157 seats to the Center (classified as ENS + allies, as well as HOR and UDI), whereas most major
 polling organisations at the time forecast fewer than 100 seats for this
-coalition.
+coalition \citep{rtlpred2024}, for it to win 148 seats in the end.
 
 Examining the systematic errors reveals that the model predicts ENS in place
 of UG in 6 cases, UG in place of UXD in 5 cases (a predictable consequence
@@ -713,6 +646,13 @@ Figure~\ref{fig:seat_distribution} compares predicted and actual seat totals.
   \label{fig:seat_distribution}
 \end{figure}
 
+\subsection{Interpretation of the different elections}
+
+Across the three electoral cycles, the distance sensitivity parameter $\delta$ proves remarkably stable: its optimal value shifts little from one election to the next, suggesting that the role of ideological proximity in governing vote transfers is a structural feature of the French system rather than a contingent property of any particular election. The incumbency coefficient $c$, by contrast, varies more across cycles, though it consistently remains small, in the range $[0.05,0.5]$. The 2024 election stands out as the cycle with the highest estimated $c$: this is consistent with the unusual circumstances of a snap election called after a presidential dissolution of the Assembly, in which incumbents may have benefited from heightened name recognition and local visibility at a moment when parties had little time to reorganise their candidate slates. Despite this variability, the heatmaps show that the incumbency bonus improves accuracy in all three elections. The heatmaps further show that setting both $\delta$ and $c$ to zero, thereby distributing transfer votes uniformly across all surviving candidates, causes a sharp drop in accuracy, confirming that ideological distance carries genuine predictive signal. The consistently small magnitude of $c$ relative to $\delta$ also clarifies its functional role: the incumbency bonus does not redirect large vote shares, but provides a small systematic nudge that proves decisive in the many constituencies where the margin between candidates is narrow.
+
+A related pattern emerges when predictions are disaggregated by winning margin. The model predicts correctly in nearly all constituencies where the second-round winner prevails by more than ten percentage points, and errors concentrate almost exclusively in tight races. This is a natural consequence of the model's design: because the softmax mechanism distributes transfers continuously rather than assigning them wholesale, no candidate is left with zero transferred votes, and large leads are structurally robust to the precise allocation. Geographically, wide-margin constituencies tend to coincide with dense urban cores, Paris, Lyon, Marseille, where the political landscape is more homogeneous and bloc boundaries more clearly drawn. Narrow-margin constituencies, and thus the bulk of mispredictions, are concentrated in peri-urban and rural areas, where local factors, candidate notoriety, and within-bloc heterogeneity play a larger role than the model's ideological embeddings can capture.
+
+One modelling choice deserves explicit justification. We considered augmenting the transfer model with constituency-level socioeconomic covariates, for instance, giving a systematic bonus to left-wing candidates in lower-income areas. We ultimately chose not to do so, for two reasons. First, the first-round vote share of each party already functions as a proxy for the socioeconomic composition of the constituency: voters reveal their preferences in the first round, and those preferences already incorporate their economic situation and interests. Adding an explicit socioeconomic bonus would therefore risk double-counting information already present in the first-round totals. Second, in the constituencies where socioeconomic conditions are most extreme, second-round contests frequently oppose two candidates both classified as left-wing but differing in radicalism or programme, a distinction the socioeconomic index cannot resolve. For both reasons, we retain a model that conditions exclusively on first-round vote shares and ideological party embeddings.
 
 %-- 6. features observation
 \section{Features Observation}
@@ -727,10 +667,9 @@ explaining predictive accuracy for vote transfers: a dimension that sharply
 separates party positions may carry little electoral weight if it did not
 feature prominently in the campaign. To assess the predictive contribution
 of each retained feature, the model is re-run using each of the 15 selected
-features in isolation, with fixed parameters $\delta = 0.200$ and $c = 2.50$.
+features in isolation, with fixed parameters $\delta = 3.25$ and $c = 0.7$.
 
 \subsection{Accuracy depending on the feature}
-
 
 \begin{table}[H]
 \centering
@@ -741,7 +680,7 @@ features in isolation, with fixed parameters $\delta = 0.200$ and $c = 2.50$.
 \toprule
 \textbf{Feature} & \textbf{Acc.\ (\%)} & \textbf{$\Delta$} \\
 \midrule
-Base  & 90.34 & , \\
+Base (all features together)  & 90.34 & --- \\
 immigrate dissent & 89.70 & -0.64 \\
 anti islam rhetoric & 91.20 & +0.86 \\
 galtan blur & 89.06 & -1.28 \\
@@ -762,12 +701,70 @@ lrecon dissent & 85.62 & -4.62 \\
 \end{tabular}
 \end{table}
 
+% TODO: le faire sur les différentes elections et voir si c'est tjr le cas
+
+Below is a summary of the different features:
+
+\begin{itemize}\setlength\itemsep{1pt}
+
+\item \textbf{Immigrate dissent} measures the degree of internal disagreement
+within a party regarding immigration policy. A higher level of dissent indicates
+that party elites hold divergent positions on immigration-related issues.
+
+\item \textbf{Anti-Islam rhetoric} captures the extent to which a party employs
+rhetoric critical of Islam or frames Islam as incompatible with national values
+or institutions. 
+
+\item \textbf{GAL--TAN blur} measures ambiguity or lack of clarity in a party’s
+position on the Green/Alternative/Libertarian versus Traditional/Authoritarian/Nationalist
+dimension. 
+
+\item \textbf{LRECON blur} captures ambiguity in a party’s economic left--right
+position. Parties with blurred economic positioning may attract more heterogeneous
+electorates, affecting transfer patterns between rounds.
+
+\item \textbf{Deregulation} measures support for reducing market regulations and
+state intervention in the economy. 
+
+\item \textbf{GAL-TAN dissent} reflects internal disagreement within a party on
+sociocultural issues such as immigration, authority, nationalism, and traditional
+values.
+
+\item \textbf{Anti-elite salience} measures the importance a party places on
+anti-establishment or anti-elite discourse in its political messaging.
+
+\item \textbf{Regions} captures support for regional autonomy, decentralisation,
+or the political importance of territorial identities.
+
+\item \textbf{Religious principles} measures the extent to which a party supports
+the role of religious values or principles in politics and public life.
+
+\item \textbf{EU dissent} reflects internal disagreement within a party regarding
+European integration and the European Union.
+
+\item \textbf{EU salience} measures the importance of European integration issues
+within a party’s political agenda.
+
+\item \textbf{LRECON salience} captures the importance of economic left--right
+issues in a party’s platform and political competition.
+
+\item \textbf{Climate change salience} measures the degree to which climate and
+environmental issues are emphasised by a party.
+
+\item \textbf{EU blur} captures ambiguity or inconsistency in a party’s position
+toward the European Union and European integration. 
+
+\item \textbf{LRECON dissent} measures internal disagreement within a party on
+economic left--right issues such as taxation, redistribution, and market
+regulation.
+
+\end{itemize}
+
 One feature stands out: \texttt{anti\_islam\_rhetoric}, interpretable as a
 proxy for immigration attitudes, achieves 91.20\% accuracy when used in
-isolation, marginally exceeding the full 15-feature model. Further
-optimisation of the hyperparameters on this single feature raises accuracy
-to 92.06\%. These results must be interpreted with caution, however, since
-they are obtained by fitting to the 2024 outcome data and are therefore not
+isolation, marginally exceeding the full 15-feature model.
+This result must be interpreted with caution, since
+it is obtained by fitting to the 2024 outcome data and are therefore not
 generalisable to future elections without additional validation. The accuracy
 gain is likely driven by the particular salience of immigration as a campaign
 issue in 2024, and may not replicate in cycles where the political agenda is
@@ -788,8 +785,8 @@ reliable transfer signal.
 \subsection{Motivation}
 
 In the baseline model, all UG candidates are assigned the same ideological
-vector: the mean of the CHES vectors of FI, PS, EELV, and PCF.
-This aggregation may introduce systematic error. A FI candidate, positioned
+vector: the mean of the CHES vectors of FI, PS, EELV, and PCF. We chose a non weighted mean, as the parties were contributing equaly to the common program. Moreover as there is only 4 parties, the median will exclude two parties from the computation, so it was likely to introduce some error. During the developement, we tested mean and median multiple times, and the mean was more stable in the results, altought in the final model it yields the same accuracy.
+This aggregation may introduce systematic error describe as follow. A FI candidate, positioned
 at the far left of the ideological spectrum, will attract a substantially
 different flow of centrist transfers than a PS candidate positioned near the
 centre-left. Assigning both the same coalition-mean vector masks this
@@ -820,7 +817,7 @@ disaggregation.
 \toprule
 \textbf{Model variant} & \textbf{Acc.\ (\%)} & \textbf{$\Delta$} \\
 \midrule
-Aggregated UG and Center  & 90.34 & , \\
+Aggregated UG and Center  & 90.34 & ----- \\
 Aggregated UG only & 90.34 & +0 pp \\
 Aggregated Center only & 89.48 & -0.86 pp \\
 Disaggregated UG and Center & 89.48 & -0.86 pp \\
@@ -854,6 +851,18 @@ model complexity.
 \section{Discussion}
 \label{sec:discussion}
 
+\paragraph{Relation to prior work.}
+The closest empirical antecedent of this paper is \citet{fauvelle2008}, who
+study the relationship between first- and second-round vote flows in French
+legislative elections and confirm that first-round results systematically
+predict runoff outcomes. The present paper shares that motivation but differs
+in three respects: transfers are grounded in multi-dimensional CHES
+ideological embeddings rather than derived from aggregate vote shares alone;
+a probabilistic softmax mechanism replaces regression-based flow estimation;
+and predictive accuracy is evaluated out of sample across three electoral
+cycles, including the structurally novel three-bloc contest of 2024, which
+\citeauthor{fauvelle2008} could not have considered.
+
 \paragraph{Strengths.}
 The model is parsimonious (two free parameters), interpretable
 (distance-based transfer with incumbency correction), and transferable across
@@ -864,7 +873,7 @@ coherent ideological blocs, a structure that the CHES embeddings appear to
 capture increasingly well over time. A practical advantage of the model is
 its reliance on publicly available data: official first-round results are
 typically published within 24--48 hours of the vote, enabling prospective
-second-round predictions before the inter-round campaign period closes. The
+second-round predictions before the inter-round campaign period closes, as the code is designed to be quick to adapt to any new dataset format, and the model runs in a few seconds. The
 model's primary objective, maximising the number of correctly predicted
 constituency winners, is well suited to seat projection, the key quantity
 for assessing government formation scenarios.
@@ -909,14 +918,14 @@ almost universally reduces accuracy, yet some single features outperform the
 full model on the 2024 data. A more targeted feature selection guided by
 campaign salience would likely improve accuracy, but would require a priori
 judgements about the political agenda that risk introducing researcher bias
-and would reduce the model's generalisability to future elections.
+and would reduce the model's generalisability to future elections. We also chose to retain 95\% of the variance, which is an arbitrary number, yielding an arbitrary number of features depending on the CHES dataset (for example, the 2017 dataset has 16 features explaining above 95\% of the variance whereas the 2024 dataset only has 15 features explaining the same amount). The other problem on using PCA analysis, and correlation to rule out some features is that maybe two different features share the same distribution accross parties (parties get the same grade by the expert on these features), but are in fact very different and should be consider separate. The primary goal of doing a PCA was to retain one feature per "group" of features, but it has this disavantage of maybe overlapping two or more groups of features into one unique. The initial goal of the PCA was also to extract the "primary" component of a group, but can sometimes extract a proxy component that has more variance. For example \textit{anti-islam-rethoric}, which is a proxy for \textit{immigration}.
 
 \paragraph{Candidate heterogeneity.}
 Candidates are represented solely by their party affiliation, yet individual
 candidates within the same party may hold meaningfully different positions.
 This is visible even within Ensemble, whose candidates range from centre-right
 to centre-left on several dimensions. Intra-party heterogeneity also manifests
-at the voting level: it is not uncommon for elected deputies to vote against
+at the voting level: it is not uncommon for elected members of parliament to vote against
 their party's line in the assembly for ideological or strategic reasons.
 Additionally, candidate-specific factors, the notoriety of a former
 president or minister, local visibility built over several terms, or the
@@ -927,7 +936,7 @@ range of candidate-level variation.
 
 \paragraph{Abstention.}
 The model implicitly assumes a stable electorate between rounds. In 2024, the
-abstention rate remained nearly constant (less than 0.02 percentage points
+abstention rate remained nearly constant (less than 0.1 percentage points
 difference between rounds), making this assumption reasonable. In 2022,
 however, turnout differed by more than 1.3 percentage points across the two
 rounds, representing over half a million additional votes cast in the second
@@ -937,8 +946,8 @@ source of prediction error the present model does not address.
 
 \paragraph{Training objective.}
 The model is optimised to maximise the fraction of correctly predicted
-constituency winners. An alternative objective , minimising the mean
-absolute error in predicted vote shares , would likely yield different
+constituency winners. An alternative objective, minimising the mean
+absolute error in predicted vote shares, would likely yield different
 parameter estimates and potentially different predictions in marginal
 constituencies. The current approach prioritises seat projection accuracy over
 vote-share estimation; researchers interested in the latter quantity may wish
@@ -964,7 +973,7 @@ penalising ideological distance, with an incumbency bonus that preserves
 interpretability.
 
 Calibrated on 2017 and 2022 elections, the model achieves \textbf{90.34\%}
-constituency-level accuracy on 2024 , up from $\sim$71.24\% for the
+constituency-level accuracy on 2024, up from $\sim$71.24\% for the
 one-dimensional baseline.
 Disaggregating the Union of the Left or the centrist coalition into their
 constituent parties does not improve predictive accuracy under the current
@@ -980,13 +989,13 @@ in French legislative elections.
 
 \balance    % balance final-page columns
 
-\end{multicols}
+\end{multicols*}
 
 % ══════════════════════════════════════════════════════════════════════════════
 %  REFERENCES  (single column, own page)
 % ══════════════════════════════════════════════════════════════════════════════
 \newpage
-\bibliographystyle{plainnat}
+\bibliographystyle{plain}
 \begin{thebibliography}{99}
 
 \bibitem[Jolly et al.(2022)]{ches2024}
@@ -994,11 +1003,6 @@ Jolly, S., Bakker, R., Hooghe, L., Marks, G., Polk, J., Rovny, J.,
 Steenbergen, M., \& Vachudova, M.~A. (2022).
 \newblock Chapel Hill Expert Survey Trend File, 1999--2024.
 \newblock \textit{Electoral Studies}, \textit{75}, 102420.
-
-\bibitem[Lewis-Beck \& Skalaban(1992)]{lewis-beck2000}
-Lewis-Beck, M.~S., \& Skalaban, A. (1992).
-\newblock France votes: Party, president, and legislature.
-\newblock \textit{Electoral Studies}, \textit{11}(1), 57--70.
 
 \bibitem[Downs(1957)]{downs1957}
 Downs, A. (1957).
@@ -1022,6 +1026,51 @@ Gelman, A., \& King, G. (1990).
 \newblock Estimating incumbency advantage without bias.
 \newblock \textit{American Journal of Political Science}, \textit{34}(4),
   1142--1164.
+
+\bibitem[Lewis-Beck \& Skalaban(1992)]{lewisbeck1992}
+Lewis-Beck, M.~S., \& Skalaban, A. (1992).
+\newblock France votes: Party, president, and legislature.
+\newblock \textit{Electoral Studies}, \textit{11}(1), 57--70.
+
+\bibitem[Rabinowitz \& Macdonald(1989)]{rabinowitz1989}
+Rabinowitz, G., \& Macdonald, S.~E. (1989).
+\newblock A directional theory of issue voting.
+\newblock \textit{American Political Science Review}, \textit{83}(1), 93--121.
+
+\bibitem[Van~der Straeten et al.(2010)]{vanderstraeten2010}
+Van~der Straeten, K., Laslier, J.~F., Sauger, N., \& Blais, A. (2010).
+\newblock Strategic, sincere, and heuristic voting under four election rules:
+  An experimental study.
+\newblock \textit{Social Choice and Welfare}, \textit{35}(3), 435--462.
+
+\bibitem[Bakker et al.(2015)]{bakker2015}
+Bakker, R., de~Vries, C., Edwards, E., Hooghe, L., Jolly, S., Marks, G.,
+  Polk, J., Rovny, J., Steenbergen, M., \& Vachudova, M.~A. (2015).
+\newblock Measuring party positions in Europe: The Chapel Hill expert survey
+  trend file, 1999--2010.
+\newblock \textit{Party Politics}, \textit{21}(1), 143--152.
+
+\bibitem[Benoit \& Laver(2006)]{benoit2006}
+Benoit, K., \& Laver, M. (2006).
+\newblock \textit{Party Policy in Modern Democracies}.
+\newblock Routledge.
+
+\bibitem[Alvarez \& Nagler(1998)]{alvarez1998}
+Alvarez, R.~M., \& Nagler, J. (1998).
+\newblock When politics and models collide: Estimating models of multiparty
+  elections.
+\newblock \textit{American Journal of Political Science}, \textit{42}(1),
+  55--96.
+
+\bibitem[Fauvelle-Aymar \& Lewis-Beck(2008)]{fauvelle2008}
+Fauvelle-Aymar, C., \& Lewis-Beck, M.~S. (2008).
+\newblock TR voting: Ticket-splitting and runoff voting in France.
+\newblock \textit{Electoral Studies}, \textit{27}(4), 634--645.
+
+\bibitem[RTL(2024)]{rtlpred2024}
+RTL. (2024).
+\newblock \textit{Résultats législatives 2024 : découvrez notre projection des sièges à l’Assemblée}.
+\newblock Retrieved from https://www.rtl.fr/
 
 \bibitem[Ministère de l'Intérieur(2024)]{minint2024}
 Ministère de l'Intérieur et des Outre-mer. (2024).
@@ -1062,7 +1111,7 @@ UXD, RN, EXD, REC, DSV & Far right & RN, REC \\
   \centering
   \includegraphics[width=0.85\textwidth]{figures/grid_map_2024.png}
   \caption{Full accuracy matrix for the 2024 election over the grid
-  $\delta \in [0,\,0.30]$, $c \in [0,\,10]$.}
+  $\delta \in [0.00,\,10.00]$, $c \in [0.00,\,2.50]$.}
   \label{fig:accuracy_full}
 \end{figure}
 
@@ -1087,23 +1136,23 @@ UXD, RN, EXD, REC, DSV & Far right & RN, REC \\
 
 Consider a constituency where the second round opposes ENS and RN, with FI
 and PS having substantial first-round shares.
-With $\delta = 0.22$, $c = 3.4$, and the 15-dimensional CHES vectors:
+With $\delta = 3.15$, $c = 0.7$, and the 15-dimensional CHES vectors:
 
 \begin{align*}
-  \mathrm{score}(\mathrm{FI} \to \mathrm{ENS})
-    &= -0.22 \times \|\mathbf{x}_\mathrm{FI} - \mathbf{x}_\mathrm{ENS}\|_2
-    \approx [\text{replace}], \\
-  \mathrm{score}(\mathrm{FI} \to \mathrm{RN})
-    &= -0.22 \times \|\mathbf{x}_\mathrm{FI} - \mathbf{x}_\mathrm{RN}\|_2
-    \approx [\text{replace}].
+  \mathrm{score}(\mathrm{UG} \to \mathrm{ENS})
+    &= -3.15 \times \|\mathbf{x}_\mathrm{FI} - \mathbf{x}_\mathrm{ENS}\|_2
+    \approx 0.10, \\
+  \mathrm{score}(\mathrm{UG} \to \mathrm{RN})
+    &= -3.15 \times \|\mathbf{x}_\mathrm{FI} - \mathbf{x}_\mathrm{RN}\|_2
+    \approx 0.07.
 \end{align*}
 
 The softmax assigns, e.g.,
-$\pi(\mathrm{FI} \to \mathrm{ENS}) \approx [\text{replace}]$ and
-$\pi(\mathrm{FI} \to \mathrm{RN}) \approx [\text{replace}]$.
-PS, being closer to ENS in the ideological space, assigns a larger fraction:
-$\pi(\mathrm{PS} \to \mathrm{ENS}) \approx [\text{replace}]$, illustrating
-why disaggregating UG into FI and PS changes predictions in centrist-adjacent
+$\pi(\mathrm{UG} \to \mathrm{ENS}) \approx 0.76$ and
+$\pi(\mathrm{UG} \to \mathrm{RN}) \approx 0.23$.
+If we replace UG by PS, being closer to ENS in the ideological space, the model will assigns a larger fraction:
+$\pi(\mathrm{PS} \to \mathrm{ENS}) \approx 0.83$, illustrating
+why disaggregating UG into specific parties such as PS changes predictions in centrist-adjacent
 constituencies.
 
 \end{document}

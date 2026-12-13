@@ -8,8 +8,9 @@ import seaborn as sns
 # Assuming your data is in 'df'
 # Step 1: Prepare your data (exclude non-numeric columns if any)
 df = pd.read_csv("./data/1999-2024_CHES_dataset_means.csv")
-df = df[df["country"] == 6]
-df = df[df["electionyear"] == 2017]
+df = df[df["electionyear"] == 2012]
+# df = pd.read_csv("./data/CHES-2019.csv")
+# df = df[df["country"] == 6]
 features = df.select_dtypes(include=[np.number])
 
 # Remove columns with NaN values

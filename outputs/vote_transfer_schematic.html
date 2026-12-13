@@ -1,0 +1,125 @@
+
+<style>
+  .vt-wrap { padding: 1.5rem 0 0.5rem; font-size: 13px; color: var(--color-text-secondary); }
+  .vt-label { font-size: 12px; color: var(--color-text-secondary); }
+  .vt-head { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 6px; }
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; margin: 12px 0 0; font-size: 12px; color: var(--color-text-secondary); }
+  .leg-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+</style>
+<h2 class="sr-only">Schematic vote transfer diagram for a three-candidate second round in a French legislative constituency</h2>
+<div class="vt-wrap">
+  <div class="vt-head">Example constituency — first round to second round</div>
+
+  <svg width="100%" viewBox="0 0 640 380" role="img">
+    <title>Vote transfer schematic</title>
+    <desc>Two stacked bar charts showing first-round vote shares on the left and predicted second-round totals on the right, with arrows illustrating how non-advancing party votes flow to second-round candidates.</desc>
+    <defs>
+      <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </marker>
+    </defs>
+
+    <!-- ── COLORS (hardcoded for physical-scene rule) ── -->
+    <!-- Left: #8B5CF6 purple  |  Centre: #6B9ACF steel blue  |  Far-right: #D97706 amber  |  Centrist (withdrawing): #94A3B8 slate  |  Abstain: #CBD5E1 light slate -->
+
+    <!-- ═══ LEFT PANEL: First round ═══ -->
+    <text x="110" y="26" text-anchor="middle" font-size="12" font-weight="500" fill="var(--color-text-primary)">First round</text>
+    <text x="110" y="42" text-anchor="middle" font-size="11" fill="var(--color-text-secondary)">vote shares</text>
+
+    <!-- Bar total height 260, y starts at 60, width 80, centered at x=110 -->
+    <!-- Left bloc: 31% → 80.6 -->
+    <rect x="70" y="60" width="80" height="80" rx="3" fill="#8B5CF6"/>
+    <text x="110" y="105" text-anchor="middle" font-size="12" font-weight="500" fill="#fff">Left</text>
+    <text x="110" y="120" text-anchor="middle" font-size="11" fill="#EDE9FE">31%</text>
+
+    <!-- Centre bloc: 28% → 72.8 -->
+    <rect x="70" y="142" width="80" height="72" rx="3" fill="#5B8FC2"/>
+    <text x="110" y="183" text-anchor="middle" font-size="12" font-weight="500" fill="#fff">Centre</text>
+    <text x="110" y="198" text-anchor="middle" font-size="11" fill="#DBEAFE">28%</text>
+
+    <!-- Far-right: 27% → 70.2 -->
+    <rect x="70" y="216" width="80" height="70" rx="3" fill="#D97706"/>
+    <text x="110" y="256" text-anchor="middle" font-size="12" font-weight="500" fill="#fff">Far-right</text>
+    <text x="110" y="271" text-anchor="middle" font-size="11" fill="#FEF3C7">27%</text>
+
+    <!-- Non-advancing (LR/REC): 14% → 36 -->
+    <rect x="70" y="288" width="80" height="36" rx="3" fill="#94A3B8"/>
+    <text x="110" y="310" text-anchor="middle" font-size="11" fill="#fff">LR / REC</text>
+    <text x="110" y="323" text-anchor="middle" font-size="11" fill="#F1F5F9">14%</text>
+
+    <!-- bracket / label for non-advancing -->
+    <line x1="152" y1="288" x2="162" y2="288" stroke="var(--color-text-secondary)" stroke-width="0.5"/>
+    <line x1="162" y1="288" x2="162" y2="324" stroke="var(--color-text-secondary)" stroke-width="0.5"/>
+    <line x1="152" y1="324" x2="162" y2="324" stroke="var(--color-text-secondary)" stroke-width="0.5"/>
+    <text x="166" y="308" font-size="11" fill="var(--color-text-secondary)">Did not</text>
+    <text x="166" y="321" font-size="11" fill="var(--color-text-secondary)">advance</text>
+
+    <!-- ═══ MIDDLE: Transfer arrows ═══ -->
+    <!-- From centroid of LR bar (~306px from top, midpoint 306) -->
+    <!-- Arrows from x=152 to x=400 -->
+
+    <!-- arrow to Left (target midpoint ~100) -->
+    <path d="M 155 306 C 240 306, 270 100, 398 100" fill="none" stroke="#8B5CF6" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr2)" opacity="0.7"/>
+    <!-- label -->
+    <text x="268" y="185" font-size="10" fill="#8B5CF6" text-anchor="middle" opacity="0.9">~4%</text>
+
+    <!-- arrow to Centre (target midpoint ~205) -->
+    <path d="M 155 306 C 260 306, 280 240, 398 220" fill="none" stroke="#5B8FC2" stroke-width="2.2" stroke-dasharray="4 3" marker-end="url(#arr2)" opacity="0.85"/>
+    <text x="290" y="298" font-size="10" fill="#5B8FC2" text-anchor="middle" opacity="0.95">~8%</text>
+
+    <!-- arrow to Far-right (target midpoint ~290) -->
+    <path d="M 155 310 C 270 310, 330 310, 398 295" fill="none" stroke="#D97706" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr2)" opacity="0.7"/>
+    <text x="290" y="330" font-size="10" fill="#D97706" text-anchor="middle" opacity="0.9">~2%</text>
+
+    <!-- ═══ RIGHT PANEL: Second round predicted totals ═══ -->
+    <text x="490" y="26" text-anchor="middle" font-size="12" font-weight="500" fill="var(--color-text-primary)">Second round</text>
+    <text x="490" y="42" text-anchor="middle" font-size="11" fill="var(--color-text-secondary)">predicted totals</text>
+
+    <!-- Left: 31 + 4 = 35% of total → scale to bar: 35/86 * 260 ≈ 106 -->
+    <!-- Centre: 28 + 8 = 36% → 36/86 * 260 ≈ 109 -->
+    <!-- Far-right: 27 + 2 = 29% → 29/86 * 260 ≈ 88 -->
+    <!-- Total bar = 106+109+88 = 303 → rescale to 260: factors: left 91, centre 94, right 75 -->
+
+    <!-- Left base -->
+    <rect x="450" y="60" width="80" height="91" rx="3" fill="#8B5CF6"/>
+    <!-- Left transfer increment -->
+    <rect x="450" y="151" width="80" height="10" rx="0" fill="#C4B5FD"/>
+    <line x1="450" y1="151" x2="530" y2="151" stroke="#fff" stroke-width="0.5" stroke-dasharray="2 2"/>
+    <text x="490" y="107" text-anchor="middle" font-size="12" font-weight="500" fill="#fff">Left</text>
+    <text x="490" y="122" text-anchor="middle" font-size="11" fill="#EDE9FE">35%</text>
+
+    <!-- Centre base -->
+    <rect x="450" y="163" width="80" height="94" rx="3" fill="#5B8FC2"/>
+    <!-- Centre transfer increment -->
+    <rect x="450" y="257" width="80" height="21" rx="0" fill="#93C5E8"/>
+    <line x1="450" y1="257" x2="530" y2="257" stroke="#fff" stroke-width="0.5" stroke-dasharray="2 2"/>
+    <text x="490" y="215" text-anchor="middle" font-size="12" font-weight="500" fill="#fff">Centre</text>
+    <text x="490" y="230" text-anchor="middle" font-size="11" fill="#DBEAFE">36% ✓</text>
+
+    <!-- Far-right base -->
+    <rect x="450" y="280" width="80" height="75" rx="3" fill="#D97706"/>
+    <!-- Far-right transfer increment -->
+    <rect x="450" y="355" width="80" height="5" rx="0" fill="#FCD34D"/>
+    <line x1="450" y1="355" x2="530" y2="355" stroke="#fff" stroke-width="0.5" stroke-dasharray="2 2"/>
+    <text x="490" y="322" text-anchor="middle" font-size="12" font-weight="500" fill="#fff">Far-right</text>
+    <text x="490" y="337" text-anchor="middle" font-size="11" fill="#FEF3C7">29%</text>
+
+    <!-- Winner annotation -->
+    <rect x="534" y="195" width="60" height="22" rx="4" fill="#059669" opacity="0.15"/>
+    <text x="564" y="210" text-anchor="middle" font-size="11" fill="#059669" font-weight="500">Wins seat</text>
+    <line x1="530" y1="210" x2="534" y2="210" stroke="#059669" stroke-width="0.8"/>
+
+    <!-- Legend for increment shading -->
+    <rect x="70" y="348" width="10" height="10" rx="2" fill="#C4B5FD"/>
+    <text x="84" y="358" font-size="11" fill="var(--color-text-secondary)">Transferred votes (lighter shade = received transfers)</text>
+
+  </svg>
+
+  <div class="legend">
+    <span><span class="leg-dot" style="background:#8B5CF6"></span>Left (Nouveau Front Populaire)</span>
+    <span><span class="leg-dot" style="background:#5B8FC2"></span>Centre (Ensemble)</span>
+    <span><span class="leg-dot" style="background:#D97706"></span>Far-right (RN / UXD)</span>
+    <span><span class="leg-dot" style="background:#94A3B8"></span>Non-advancing (LR / REC)</span>
+  </div>
+  <p style="font-size: 11px; color: var(--color-text-secondary); margin-top: 10px; line-height: 1.6;">Schematic example only. Arrow thickness is proportional to the fraction of non-advancing votes transferred. Lighter segments atop each second-round bar indicate the transferred increment. Percentages are illustrative and do not correspond to a specific constituency.</p>
+</div>
